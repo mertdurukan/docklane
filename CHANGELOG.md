@@ -6,6 +6,11 @@ All notable changes to Docklane are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Settings → Appearance: the panel background can fill the whole screen edge instead of ending at
+  the tiles; on the left and right the tiles then start at the top
+
 ### Changed
 
 - A full-screen window sent to the Dock (C or M in the window switcher, Minimize in the panel)
@@ -13,6 +18,7 @@ All notable changes to Docklane are listed here. The format follows
 
 ### Fixed
 
+- The panel background left a wider gap at the screen edge than on its other side
 - ⌥Tab to a desktop holding an app such as Spotify brought the app to the front but stayed on
   the desktop you were in: the app reports no focused window while its desktop is hidden, and
   the check took that as "not focused yet". The app being in front now counts, and Docklane
