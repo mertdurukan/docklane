@@ -216,12 +216,14 @@ final class PanelController {
     }
 
     private func frame(for screen: NSScreen) -> NSRect {
-        PanelLayout.frames(
+        let length = screen.displayID.flatMap { contentLengths[$0] }
+        let fillsEdge = settings.showBackground && settings.backgroundFillsEdge && !settings.autoHide && length != 0
+        return PanelLayout.frames(
             edge: settings.edge,
             thickness: settings.metrics.thickness(for: settings.edge, background: settings.showBackground),
             visibleFrame: panelArea(on: screen),
             autoHide: settings.autoHide,
-            contentLength: screen.displayID.flatMap { contentLengths[$0] }
+            contentLength: fillsEdge ? nil : length
         ).panel
     }
 
@@ -242,7 +244,8 @@ final class PanelController {
         return space?.isFullScreen ?? false
     }
 
-    /// The panel window covers only its tiles; it is resized whenever their length changes.
+    /// The panel window covers only its tiles, unless its background fills the edge; it is
+    /// resized whenever their length changes.
     func contentLengthChanged(_ length: CGFloat, on displayID: CGDirectDisplayID) {
         guard abs((contentLengths[displayID] ?? -1) - length) > 0.5 else { return }
         contentLengths[displayID] = length
@@ -270,6 +273,7 @@ final class PanelController {
             _ = settings.keepWindowsClear
             // The background changes the panel's thickness, so its frame and window clearance.
             _ = settings.showBackground
+            _ = settings.backgroundFillsEdge
         } onChange: { [weak self] in
             Task { @MainActor in
                 guard let self else { return }
